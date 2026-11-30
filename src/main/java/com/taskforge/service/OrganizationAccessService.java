@@ -89,6 +89,10 @@ public class OrganizationAccessService {
                 .distinct()
                 .toList();
     }
+    
+    public Long getCurrentUserId() {
+        return getCurrentUser().getId();
+    }
 
     public void requireUserIsOrganizationMember(
             Long organizationId,

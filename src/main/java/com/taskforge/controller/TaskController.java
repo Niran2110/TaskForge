@@ -27,6 +27,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import org.springframework.web.bind.annotation.PatchMapping;
+import com.taskforge.dto.TaskStatusUpdateRequest;
+
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
@@ -69,6 +72,22 @@ public class TaskController {
                 priority,
                 assigneeId);
     }
+    
+    @GetMapping("/my-tasks")
+    public Page<TaskResponse> getMyTasks(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
+
+        Pageable pageable = createPageable(
+                page,
+                size,
+                sortBy,
+                direction);
+
+        return taskService.getMyTasks(pageable);
+    }
 
     @GetMapping("/{id}")
     public TaskResponse getTaskById(@PathVariable Long id) {
@@ -87,6 +106,14 @@ public class TaskController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTask(@PathVariable Long id) {
         taskService.deleteTask(id);
+    }
+    
+    @PatchMapping("/{id}/status")
+    public TaskResponse updateTaskStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody TaskStatusUpdateRequest request) {
+
+        return taskService.updateTaskStatus(id, request.status());
     }
     
     private Pageable createPageable(

@@ -2,14 +2,13 @@ package com.taskforge.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.lenient;
 
 import java.util.Optional;
 
@@ -29,6 +28,7 @@ import com.taskforge.entity.Project;
 import com.taskforge.exception.ResourceNotFoundException;
 import com.taskforge.repository.OrganizationRepository;
 import com.taskforge.repository.ProjectRepository;
+import com.taskforge.repository.TaskRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ProjectServiceTest {
@@ -38,6 +38,9 @@ class ProjectServiceTest {
 
     @Mock
     private OrganizationRepository organizationRepository;
+
+    @Mock
+    private TaskRepository taskRepository;
 
     @Mock
     private OrganizationAccessService organizationAccessService;
@@ -65,8 +68,6 @@ class ProjectServiceTest {
         lenient().when(organization.getId()).thenReturn(organizationId);
     }
 
-    // Test 1: OWNER can update a project.
-
     @Test
     void updateProject_shouldAllowOwner() {
 
@@ -87,7 +88,6 @@ class ProjectServiceTest {
 
         assertEquals("Updated Project", project.getName());
         assertEquals("Updated description", project.getDescription());
-
         assertEquals("Updated Project", response.name());
 
         verify(organizationAccessService).requireRole(
@@ -98,8 +98,6 @@ class ProjectServiceTest {
 
         verify(projectRepository).save(project);
     }
-
-    // Test 2: ADMIN can delete a project.
 
     @Test
     void deleteProject_shouldAllowAdmin() {
@@ -117,8 +115,6 @@ class ProjectServiceTest {
 
         verify(projectRepository).delete(project);
     }
-
-    // Test 3: MEMBER cannot update a project when access is denied.
 
     @Test
     void updateProject_shouldDenyMember() {
@@ -146,11 +142,8 @@ class ProjectServiceTest {
                 () -> projectService.updateProject(projectId, request)
         );
 
-        // The project must not be saved after access is denied.
         verify(projectRepository, never()).save(any(Project.class));
     }
-
-    // Test 4: MEMBER cannot delete a project when access is denied.
 
     @Test
     void deleteProject_shouldDenyMember() {
@@ -172,11 +165,8 @@ class ProjectServiceTest {
                 () -> projectService.deleteProject(projectId)
         );
 
-        // The project must not be deleted after access is denied.
         verify(projectRepository, never()).delete(any(Project.class));
     }
-
-    // Test 5: A user without organization membership cannot view a project.
 
     @Test
     void getProjectById_shouldDenyUserWithoutMembership() {
@@ -194,8 +184,6 @@ class ProjectServiceTest {
                 () -> projectService.getProjectById(projectId)
         );
     }
-
-    // Test 6: A project cannot be moved to another organization.
 
     @Test
     void updateProject_shouldRejectMovingProjectToAnotherOrganization() {
@@ -218,8 +206,6 @@ class ProjectServiceTest {
 
         verify(projectRepository, never()).save(any(Project.class));
     }
-
-    // Test 7: Updating a nonexistent project should fail.
 
     @Test
     void updateProject_shouldThrowWhenProjectDoesNotExist() {

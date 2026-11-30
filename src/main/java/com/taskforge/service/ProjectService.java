@@ -132,7 +132,7 @@ public class ProjectService {
 
         if (!existingOrganizationId.equals(request.organizationId())) {
             throw new IllegalArgumentException(
-                    "Moving a project to another organization is not allowed");
+                    "Projects cannot be moved to a different organization.");
         }
 
         existingProject.setName(request.name());

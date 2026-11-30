@@ -69,21 +69,21 @@ public class OrganizationMembershipService {
                     "This user is already a member of the organization");
         }
 
-        // Owners can add admins or members.
-        // Admins can add members only.
+        // Owners can add admin or members.
+        // Admin can add members only.
         if (currentMembership.getRole() == OrganizationRole.ADMIN) {
             if (request.role() != OrganizationRole.MEMBER) {
                 throw new AccessDeniedException(
-                        "Admins can add members only");
+                        "Admins can only add members to this organization.");
             }
         } else if (currentMembership.getRole() != OrganizationRole.OWNER) {
             throw new AccessDeniedException(
-                    "Only owners and admins can add members");
+                    "Only organization owners and admins can add members.");
         }
 
         if (request.role() == OrganizationRole.OWNER) {
             throw new AccessDeniedException(
-                    "An additional owner cannot be assigned through this endpoint");
+                    "An organization can only have one owner.");
         }
 
         Organization organization = organizationRepository
@@ -114,19 +114,19 @@ public class OrganizationMembershipService {
 
         if (newRole == null || newRole == OrganizationRole.OWNER) {
             throw new IllegalArgumentException(
-                    "This endpoint cannot assign the OWNER role");
+                    "You cannot assign the owner role to another member.");
         }
 
         OrganizationMembership target = membershipRepository
                 .findByOrganization_IdAndUser_Id(organizationId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Organization membership not found"));
+                        "Organization membership not found."));
 
         if (target.getRole() == OrganizationRole.OWNER) {
             throw new IllegalArgumentException(
-                    "The owner role cannot be changed through this endpoint");
+                    "The organization owner's role cannot be changed.");
         }
-
+        
         target.setRole(newRole);
 
         return toResponse(membershipRepository.save(target));
@@ -144,19 +144,19 @@ public class OrganizationMembershipService {
 
         if (target.getRole() == OrganizationRole.OWNER) {
             throw new AccessDeniedException(
-                    "The owner cannot be removed through this endpoint");
+                    "The organization owner cannot be removed from the organization.");
         }
 
         if (actor.getRole() == OrganizationRole.ADMIN
                 && target.getRole() != OrganizationRole.MEMBER) {
             throw new AccessDeniedException(
-                    "Admins can remove members only");
+                    "Admins can only remove members.");
         }
 
         if (actor.getRole() != OrganizationRole.OWNER
                 && actor.getRole() != OrganizationRole.ADMIN) {
             throw new AccessDeniedException(
-                    "Only owners and admins can remove members");
+                    "Only organization owners and admins can remove members.");
         }
 
         membershipRepository.delete(target);

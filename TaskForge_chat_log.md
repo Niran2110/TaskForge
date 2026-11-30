@@ -1,266 +1,568 @@
-# TaskForge — Chat Log
-Date: 29 October 2026
+# TaskForge — Project Memory & Development Log
 
-> Purpose: Continue the TaskForge project in a new chat without losing the detailed context, decisions, troubleshooting, and next steps from this session.
+**Last Updated:** 24 November 2026  
+**Project Status:** Backend completed and verified; React frontend not yet created.  
+**Current Goal:** Complete frontend integration and deploy the full-stack application within 2 days.
 
 ---
 
-## 1. Project context
+## 1. Project Overview
 
-- **Project:** TaskForge
-- **Local path:** `D:\Seven Mentor\taskforge`
-- **Java:** 21
-- **Spring Boot:** 3.5.16
-- **Database:** PostgreSQL, database name `taskforge_db`
-- **Base package:** `com.taskforge`
-- **Application port:** 8080
-- **GitHub repository:** https://github.com/Niran2110/TaskForge.git
-- **Current Git branch:** `main`
-- **Working setup:** Eclipse for Java/configuration edits; VS Code terminal for Maven/Git commands; browser for API testing.
+- **Project Name:** TaskForge
+- **Project Type:** Multi-tenant SaaS Project & Task Management System
+- **Purpose:** An enterprise-style application where users can manage organizations, projects, tasks, assignments and task workflows.
+- **GitHub Repository:** https://github.com/Niran2110/TaskForge.git
+- **Local Project Directory:** `D:\Seven Mentor\taskforge`
 
-## 2. What was already implemented before today
+### Development Environment
 
-TaskForge already includes the following work from earlier sessions:
+| Component | Technology |
+|---|---|
+| Operating System | Windows |
+| Java IDE | Eclipse IDE |
+| Code Editor | VS Code |
+| Backend Language | Java 21 |
+| Backend Framework | Spring Boot 3.5.16 |
+| Build Tool | Maven |
+| Database | PostgreSQL |
+| Database Name | taskforge_db |
+| Backend Port | 8080 |
+| API Testing | Postman / Swagger UI |
+| Version Control | Git and GitHub |
 
-- Organization CRUD
-- DTOs, validation, and global exception handling
-- Users and memberships
-- JWT authentication and authorization
-- Task and project CRUD/filtering
-- Multi-tenant access rules
-- Automated tests: previously reported as 20 unit tests + 17 integration tests + 1 context-load test = 38 total
-- GitHub Actions CI was previously green
+**Important URLs:**
 
-These test and CI results were known from earlier work. They were **not independently re-run or re-verified during this chat** unless explicitly stated below.
+- Backend: `http://localhost:8080`
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 
-## 3. Swagger/OpenAPI integration
+---
 
-### Dependency
+## 2. Development Instructions for Future Sessions
 
-The following dependency was added to `pom.xml`:
+1. Continue from the latest completed milestone. Do not restart the backend.
+2. Provide exact file paths and complete code for new or changed files.
+3. Give commands and implementation instructions step by step.
+4. Prioritize working functionality over lengthy explanations.
+5. Do not modify working backend features unnecessarily.
+6. Preserve authentication, authorization and organization-level tenant isolation.
+7. Never invent API routes, request formats or database IDs. Inspect existing code or Swagger when necessary.
+8. Test each feature before marking it complete.
+9. Never expose database passwords, JWT secrets or access tokens.
+10. Update this document whenever an important feature or development decision changes.
 
-```xml
-<dependency>
-    <groupId>org.springdoc</groupId>
-    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-    <version>2.10.0</version>
-</dependency>
+**User preference:** Implementation first, detailed learning later.
+
+---
+
+## 3. Backend Technology and Architecture
+
+### Technology Stack
+
+- Java 21
+- Spring Boot 3.5.16
+- Spring Web
+- Spring Data JPA
+- Hibernate
+- Spring Security
+- JWT authentication
+- PostgreSQL
+- Jakarta Bean Validation
+- Maven
+- JUnit 5
+- Mockito
+- Spring Boot Test
+- Springdoc OpenAPI / Swagger
+
+### Architecture
+
+The application follows a layered architecture:
+
+Controller → Service → Repository → Database
+
+Main package:
+
+`com.taskforge`
+
+Important package responsibilities:
+
+- `config` — application configuration
+- `controller` — REST API endpoints
+- `dto` — request and response objects
+- `entity` — JPA entities
+- `exception` — custom exceptions and global exception handling
+- `repository` — database access
+- `security` — authentication and JWT security
+- `service` — business logic
+
+---
+
+## 4. Backend Features Completed
+
+The following features have been implemented and tested during development.
+
+### 4.1 Organization Management
+
+- Organization creation
+- Organization listing
+- Organization retrieval
+- Organization updating
+- Organization deletion
+- Organization membership management
+- Organization roles
+
+### 4.2 User Management and Authentication
+
+- User entity and repository
+- User registration
+- User login
+- Password hashing
+- JWT generation and validation
+- Authentication using Spring Security
+- Protected API endpoints
+
+### 4.3 Organization Membership and Authorization
+
+Organization roles:
+
+- OWNER
+- ADMIN
+- MEMBER
+
+Implemented organization membership checks and role-based access restrictions.
+
+Tenant isolation ensures users cannot access resources belonging to organizations they are not authorized to access.
+
+### 4.4 Project Management
+
+- Project creation
+- Project listing
+- Project retrieval by ID
+- Project updating
+- Project deletion
+- Organization-project relationship
+- Organization-specific project access
+- Role-based project permissions
+- Pagination and sorting
+
+### 4.5 Task Management
+
+- Task creation
+- Task listing
+- Task retrieval by ID
+- Task updating
+- Task deletion
+- Task assignment
+- Task filtering
+- Pagination and sorting
+- Organization-level task access
+- Project-task relationship
+- Assignee membership validation
+
+### 4.6 Task Status Workflow
+
+Implemented task status transitions:
+
+| Current Status | Allowed Next Status |
+|---|---|
+| TODO | IN_PROGRESS |
+| IN_PROGRESS | TODO, IN_REVIEW |
+| IN_REVIEW | IN_PROGRESS, DONE |
+| DONE | No transitions |
+
+Additional behavior:
+
+- Same-status updates are allowed as no-ops.
+- Invalid status transitions are rejected.
+- Status validation is applied to both the dedicated status-update endpoint and normal task updates.
+- Task status updates are available through Swagger.
+
+### 4.7 Task Assignment
+
+Verified behavior:
+
+- Assigning a task to a valid organization member succeeds.
+- Assigning a task to a non-member is rejected.
+- Cross-organization task assignments are prevented.
+
+### 4.8 My Tasks
+
+Implemented and verified:
+
+`GET /api/tasks/my-tasks`
+
+Expected behavior:
+
+- Returns tasks assigned to the authenticated user.
+- Restricts results to organizations the user can access.
+- Returns an empty paginated response when no tasks are assigned.
+- Supports pagination and sorting.
+
+### 4.9 API Validation and Error Handling
+
+- Request DTO validation
+- Response DTOs
+- Global exception handling
+- Custom exceptions
+- Appropriate HTTP error responses
+- Invalid request handling
+
+### 4.10 Pagination and Sorting
+
+Paginated responses are returned for project/task listing endpoints.
+
+Important: Paginated responses contain a page object with fields such as `content`, `pageable` and `totalElements`, not a plain JSON array.
+
+### 4.11 Swagger Documentation
+
+Swagger/OpenAPI is configured and available.
+
+Swagger UI:
+
+`http://localhost:8080/swagger-ui/index.html`
+
+---
+
+## 5. Automated Testing Status
+
+The project has previously included:
+
+- Service unit tests using JUnit 5 and Mockito.
+- Security integration tests using Spring Boot Test and MockMvc.
+- Authentication and authorization tests.
+- Organization membership tests.
+- Project and task tenant-isolation tests.
+- Validation and invalid-assignment tests.
+
+**Latest confirmed status:**
+
+On 24 November 2026, after restoring the JDK 21 installation and completing the My Tasks implementation, the user confirmed that all tests pass.
+
+Command used:
+
+```powershell
+.\mvnw.cmd clean test
 ```
 
-The user ran `mvn clean test` in the VS Code terminal and reported `BUILD SUCCESS`.
+The exact latest test count has not been reconfirmed.
 
-### OpenAPI configuration discussed
+Do not assume a new feature passes tests until the user verifies it.
 
-A configuration file was suggested at:
+---
 
-`src/main/java/com/taskforge/config/OpenApiConfig.java`
+## 6. Java Environment Configuration
 
-Suggested code:
+The JDK 21 installation was accidentally deleted and subsequently reinstalled.
 
-```java
-package com.taskforge.config;
+Current environment was restored successfully.
 
-import io.swagger.v3.oas.annotations.OpenAPIDefinition;
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
-import io.swagger.v3.oas.annotations.info.Info;
-import io.swagger.v3.oas.annotations.security.SecurityScheme;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.servers.Server;
-import org.springframework.context.annotation.Configuration;
+Required environment variable:
 
-@Configuration
-@OpenAPIDefinition(
-    info = @Info(
-        title = "TaskForge API",
-        version = "1.0.0",
-        description = "REST API documentation for the TaskForge project management platform."
-    ),
-    servers = {
-        @Server(url = "http://localhost:8080", description = "Local development server")
-    },
-    security = { @SecurityRequirement(name = "bearerAuth") }
-)
-@SecurityScheme(
-    name = "bearerAuth",
-    type = io.swagger.v3.oas.annotations.enums.SecuritySchemeType.HTTP,
-    scheme = "bearer",
-    bearerFormat = "JWT",
-    in = SecuritySchemeIn.HEADER,
-    description = "Enter your JWT access token."
-)
-public class OpenApiConfig {}
-```
+`JAVA_HOME`
 
-The conversation does not definitively confirm whether the user created this exact file. Swagger UI did later open and display endpoints, so Swagger is working in the user's current setup.
+It should point to the installed JDK 21 directory, without `\bin`.
 
-### Security configuration
-
-The user could not find `@EnableWebSecurity`. They uploaded `SecurityConfig.java`; it already had a `SecurityFilterChain`. The suggested security rules allowed the authentication endpoints and Swagger routes publicly while requiring authentication elsewhere:
-
-```java
-.requestMatchers("/api/auth/**").permitAll()
-.requestMatchers(
-    "/swagger-ui.html",
-    "/swagger-ui/**",
-    "/v3/api-docs/**"
-).permitAll()
-.anyRequest().authenticated()
-```
-
-The user later confirmed Swagger UI opens and the endpoints are visible, and said they had checked everything.
-
-### Swagger URLs
-
-- UI: http://localhost:8080/swagger-ui/index.html
-- OpenAPI JSON: http://localhost:8080/v3/api-docs
-
-## 4. PostgreSQL password issue and fix
-
-When running the application from Eclipse, the console showed:
+PATH should contain:
 
 ```text
-SQLState: 28P01
-FATAL: password authentication failed for user "postgres"
+%JAVA_HOME%\bin
 ```
 
-Hibernate then failed to obtain JDBC metadata, which caused downstream JPA/repository startup errors. The root cause was the PostgreSQL password mismatch.
+Verification commands:
 
-The user changed the password and confirmed that the application then started.
+```powershell
+java -version
+javac -version
+echo $env:JAVA_HOME
+```
 
-### Environment variables
+The user confirmed the environment works and all Maven tests pass.
 
-The project uses environment variables including:
+---
+
+## 7. Security and Configuration
+
+Environment variables used:
 
 - `DB_PASSWORD`
 - `JWT_SECRET`
 
-A variable set in the VS Code terminal is not automatically available to an Eclipse-launched application. For Eclipse, environment variables can be set through:
+Never commit actual credentials to GitHub.
 
-**Run → Run Configurations → Spring Boot App → TaskForge application → Environment**
+The Eclipse run configuration and VS Code terminal may use different environment-variable configurations.
 
-Do not ask the user to disclose real passwords or JWT secrets. Do not commit secrets.
-
-A generated JWT secret can be created in PowerShell using:
-
-```powershell
-[Convert]::ToBase64String(
-    [System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
-)
-```
-
-Keep the JWT secret stable between restarts if tokens already issued should remain valid; changing it invalidates tokens signed with the previous secret.
-
-## 5. Verification completed today
-
-The user confirmed all of the following:
-
-- Application starts in Eclipse after correcting the PostgreSQL password.
-- Swagger UI opens.
-- Swagger UI displays the TaskForge endpoints.
-- The user said they had completed their checks and wanted to stop development for today.
-
-The last response asked the user to run Git commands and report the result. The user said the last branch command output was `main`. **The conversation has not confirmed that the Swagger changes were committed or pushed.**
-
-## 6. Git steps that were provided
-
-Project folder:
-
-```text
-D:\Seven Mentor\taskforge
-```
-
-Check working tree:
-
-```bash
-git status
-```
-
-Run tests:
-
-```bash
-mvn clean test
-```
-
-Review changes:
-
-```bash
-git diff
-git diff --cached
-```
-
-Stage relevant files, after reviewing them:
-
-```bash
-git add pom.xml src/main/java/com/taskforge/config/
-```
-
-If other Swagger-related files changed, stage those specific files too. Do not stage secrets or local configuration containing credentials.
-
-Commit:
-
-```bash
-git commit -m "Add Swagger OpenAPI documentation"
-```
-
-Push current `main` branch:
-
-```bash
-git push origin main
-```
-
-Then verify the commit on the GitHub repository and inspect the **Actions** tab.
-
-### First commands to run next session
-
-```bash
-git status
-git log -1 --oneline
-```
-
-Use these outputs to determine whether there are uncommitted changes and whether the latest commit already exists. Do not assume a commit or push happened.
-
-## 7. Next planned feature
-
-Once the Git checkpoint is clean and the changes are pushed, the planned next feature is:
-
-**Add pagination and sorting to task and project list APIs.**
-
-Example target request:
-
-```http
-GET /api/tasks?page=0&size=10&sortBy=createdAt&direction=desc
-```
-
-The implementation should:
-
-- Inspect existing controllers, services, repositories, and entity field names first.
-- Preserve current API behavior where possible.
-- Preserve JWT authentication and organization-level/multi-tenant authorization.
-- Validate page number, page size, sort field, and sort direction.
-- Add or update tests.
-- Run `mvn clean test` after changes.
-
-Do not assume the exact current endpoint method signatures or field names without inspecting the project code.
-
-## 8. Start-of-session checklist
-
-1. Open `D:\Seven Mentor\taskforge` in VS Code.
-2. Run `git status`.
-3. Run `git log -1 --oneline`.
-4. Confirm whether the Swagger changes are committed and pushed.
-5. If needed, run `mvn clean test`.
-6. Push the changes to `main` if appropriate and verify GitHub Actions.
-7. Start pagination/sorting implementation only after saving a stable checkpoint.
-
-## 9. Current stopping point
-
-- Swagger UI works and shows the API endpoints.
-- PostgreSQL login issue was resolved by changing the password.
-- The user is stopping work for today.
-- Git branch name last reported: `main`.
-- Commit/push status: **unknown / not confirmed**.
-- Next planned task: confirm Git status and commit/push state, then implement pagination and sorting.
+Before deployment, configure production database credentials and JWT secrets separately.
 
 ---
 
-End of chat log.
+## 8. Current Frontend Status
+
+**Frontend has NOT been created yet.**
+
+The next step is to create the React application inside the TaskForge project directory.
+
+### Planned Frontend Stack
+
+| Technology | Purpose |
+|---|---|
+| React | Frontend UI |
+| Vite | Project setup and development server |
+| JavaScript | Frontend programming language |
+| ESLint | Code quality and linting |
+| React Router DOM | Page navigation |
+| Axios | Backend API integration |
+| Bootstrap 5 | Responsive styling |
+| React Icons | UI icons |
+| Context API | Authentication state |
+
+**Linter decision: ESLint.**
+
+### Planned Frontend Location
+
+```text
+taskforge/
+├── src/
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+├── README.md
+├── chat.md
+└── taskforge-frontend/
+```
+
+The frontend directory will be created using Vite.
+
+### Planned Frontend Folder Structure
+
+```text
+taskforge-frontend/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── Navbar.jsx
+│   │   ├── Sidebar.jsx
+│   │   └── ...
+│   │
+│   ├── pages/
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── Organizations.jsx
+│   │   ├── Projects.jsx
+│   │   ├── Tasks.jsx
+│   │   └── MyTasks.jsx
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx
+│   │
+│   ├── services/
+│   │   ├── api.js
+│   │   ├── authService.js
+│   │   ├── projectService.js
+│   │   └── taskService.js
+│   │
+│   ├── layouts/
+│   │   └── DashboardLayout.jsx
+│   │
+│   ├── styles/
+│   │   └── global.css
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── package.json
+└── vite.config.js
+```
+
+This is the planned structure; files will be added as implementation progresses.
+
+---
+
+## 9. Frontend Features to Build
+
+### Authentication
+
+- Login page
+- Registration page
+- JWT token handling
+- Protected routes
+- Logout
+- Authentication context
+
+### Dashboard
+
+- Overview of projects
+- Total tasks
+- Completed tasks
+- Pending tasks
+- Tasks assigned to the current user
+
+### Organization Management
+
+- Organization listing
+- Create organization
+- View organization details
+- Organization membership information
+
+### Project Management
+
+- Project listing
+- Create project
+- View project details
+- Update project
+- Delete project
+
+### Task Management
+
+- Task listing
+- Create task
+- Update task
+- Delete task
+- Assign task to a member
+- Update task status
+- Task filtering and pagination
+
+### My Tasks
+
+- Display tasks assigned to the logged-in user.
+- Filter tasks by status and priority.
+- Update task status.
+
+### UI Requirements
+
+- Professional SaaS dashboard design.
+- Sidebar navigation.
+- Top navigation bar.
+- Responsive layout.
+- Consistent colors and typography.
+- Loading indicators and error messages.
+- Form validation.
+- Empty states and confirmation dialogs.
+
+---
+
+## 10. Two-Day Development Sprint
+
+### Day 1 — Frontend Setup and Core Integration
+
+- [ ] Create React application using Vite.
+- [ ] Select ESLint.
+- [ ] Install Axios, React Router DOM, Bootstrap and React Icons.
+- [ ] Configure folder structure.
+- [ ] Create dashboard layout.
+- [ ] Implement login and registration.
+- [ ] Integrate JWT authentication.
+- [ ] Implement protected routes.
+- [ ] Implement organization pages.
+- [ ] Implement project pages.
+- [ ] Implement task listing and creation.
+
+### Day 2 — Complete Features and Deployment
+
+- [ ] Implement task assignment.
+- [ ] Implement task status workflow in the UI.
+- [ ] Implement My Tasks.
+- [ ] Add search, filters, pagination and sorting where supported.
+- [ ] Add dashboard statistics.
+- [ ] Complete responsive design.
+- [ ] Test frontend/backend integration.
+- [ ] Fix bugs and API integration issues.
+- [ ] Deploy frontend.
+- [ ] Deploy backend and configure production environment.
+- [ ] Update GitHub README.
+- [ ] Add screenshots and project documentation.
+
+The priority is a working, integrated application. Avoid introducing unnecessary new backend features during this sprint.
+
+---
+
+## 11. Important Development Rules
+
+1. Keep the existing backend working.
+2. Reuse existing REST APIs.
+3. Check Swagger before writing frontend API calls.
+4. Never hardcode JWT tokens or secrets.
+5. Configure Axios with the appropriate authorization header.
+6. Handle HTTP 401, 403 and 400 responses properly.
+7. Respect paginated API response structures.
+8. Preserve organization-level access restrictions.
+9. Test every frontend module against the actual backend.
+10. Do not mark deployment complete until the live application is verified.
+
+---
+
+## 12. Current Next Action
+
+**Start Day 1 – Step 1: React Frontend Setup.**
+
+First verify Node.js and npm:
+
+```powershell
+node -v
+npm -v
+```
+
+Then navigate to the TaskForge root:
+
+```powershell
+cd "D:\Seven Mentor\taskforge"
+```
+
+Create the frontend:
+
+```powershell
+npm create vite@latest taskforge-frontend -- --template react
+```
+
+Navigate into the new directory:
+
+```powershell
+cd taskforge-frontend
+```
+
+Install dependencies:
+
+```powershell
+npm install
+```
+
+Install frontend libraries:
+
+```powershell
+npm install axios react-router-dom bootstrap react-icons
+```
+
+Run the application:
+
+```powershell
+npm run dev
+```
+
+Open the local Vite URL displayed in the terminal, usually:
+
+`http://localhost:5173`
+
+Select **ESLint** if the setup prompts you for a linter.
+
+---
+
+## 13. Project Completion Definition
+
+TaskForge will be considered complete when:
+
+- Backend APIs work correctly.
+- All automated tests pass.
+- React frontend is integrated with the backend.
+- Authentication and protected routes work.
+- Organization, project and task operations work through the UI.
+- Task assignment and status workflow work.
+- My Tasks displays the correct user's tasks.
+- Responsive design works.
+- Frontend and backend are deployed.
+- GitHub repository contains updated documentation and screenshots.
+
+**Current overall status:** Backend implementation and testing confirmed complete for the current scope. Frontend development is the immediate priority.

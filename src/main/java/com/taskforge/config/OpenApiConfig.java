@@ -16,12 +16,12 @@ import org.springframework.context.annotation.Configuration;
         version = "1.0.0",
         description = "REST API documentation for the TaskForge project management platform."
     ),
-    servers = {
-        @Server(
-            url = "http://localhost:8080",
-            description = "Local development server"
-        )
-    },
+    		servers = {
+    		        @Server(
+    		            url = "/",
+    		            description = "Default server"
+    		        )
+    		    },
     security = {
         @SecurityRequirement(name = "bearerAuth")
     }

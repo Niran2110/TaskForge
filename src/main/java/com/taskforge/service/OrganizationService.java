@@ -8,124 +8,128 @@ import org.springframework.transaction.annotation.Transactional;
 import com.taskforge.dto.OrganizationRequest;
 import com.taskforge.dto.OrganizationResponse;
 import com.taskforge.entity.Organization;
+import com.taskforge.entity.OrganizationRole;
+import com.taskforge.entity.Project;
 import com.taskforge.exception.ResourceConflictException;
 import com.taskforge.exception.ResourceNotFoundException;
+import com.taskforge.repository.OrganizationMembershipRepository;
 import com.taskforge.repository.OrganizationRepository;
+import com.taskforge.repository.ProjectRepository;
+import com.taskforge.repository.TaskRepository;
 
 @Service
 public class OrganizationService {
 
     private final OrganizationRepository organizationRepository;
     private final OrganizationMembershipService membershipService;
+    private final OrganizationAccessService organizationAccessService;
+    private final OrganizationMembershipRepository membershipRepository;
+    private final ProjectRepository projectRepository;
+    private final TaskRepository taskRepository;
 
     public OrganizationService(
-            OrganizationRepository organizationRepository, OrganizationMembershipService membershipService) {
+            OrganizationRepository organizationRepository,
+            OrganizationMembershipService membershipService,
+            OrganizationAccessService organizationAccessService,
+            OrganizationMembershipRepository membershipRepository,
+            ProjectRepository projectRepository,
+            TaskRepository taskRepository) {
         this.organizationRepository = organizationRepository;
         this.membershipService = membershipService;
+        this.organizationAccessService = organizationAccessService;
+        this.membershipRepository = membershipRepository;
+        this.projectRepository = projectRepository;
+        this.taskRepository = taskRepository;
     }
 
-    // Create an organization
-    public OrganizationResponse createOrganization(
-            OrganizationRequest request) {
-
+    @Transactional
+    public OrganizationResponse createOrganization(OrganizationRequest request) {
         if (organizationRepository.existsBySlug(request.slug())) {
             throw new ResourceConflictException(
-                    "An organization with slug '" + request.slug()
-                            + "' already exists."
-            );
+                    "An organization with slug '" + request.slug() + "' already exists.");
         }
 
         Organization organization = new Organization(
                 request.name(),
                 request.slug(),
-                request.description()
-        );
+                request.description());
 
-        Organization savedOrganization =
-                organizationRepository.save(organization);
-        
+        Organization savedOrganization = organizationRepository.save(organization);
         membershipService.createOwnerMembership(savedOrganization.getId());
 
         return convertToResponse(savedOrganization);
     }
 
-    // Get all organizations
+    @Transactional(readOnly = true)
     public List<OrganizationResponse> getAllOrganizations() {
+        List<Long> accessibleIds = organizationAccessService.getAccessibleOrganizationIds();
+        if (accessibleIds.isEmpty()) {
+            return List.of();
+        }
 
-        return organizationRepository.findAll()
+        return organizationRepository.findAllById(accessibleIds)
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
     }
 
-    // Get an organization by ID
+    @Transactional(readOnly = true)
     public OrganizationResponse getOrganizationById(Long id) {
-
+        organizationAccessService.requireMembership(id);
         Organization organization = findOrganizationEntity(id);
-
         return convertToResponse(organization);
     }
 
-    // Update an organization
     @Transactional
-    public OrganizationResponse updateOrganization(
-            Long id,
-            OrganizationRequest request) {
+    public OrganizationResponse updateOrganization(Long id, OrganizationRequest request) {
+        organizationAccessService.requireRole(
+                id,
+                OrganizationRole.OWNER,
+                OrganizationRole.ADMIN);
 
         Organization existingOrganization = findOrganizationEntity(id);
 
-        boolean slugChanged =
-                !existingOrganization.getSlug().equals(request.slug());
-
-        if (slugChanged
-                && organizationRepository.existsBySlugAndIdNot(
-                        request.slug(), id)) {
-
+        boolean slugChanged = !existingOrganization.getSlug().equals(request.slug());
+        if (slugChanged && organizationRepository.existsBySlugAndIdNot(request.slug(), id)) {
             throw new ResourceConflictException(
-                    "An organization with slug '" + request.slug()
-                            + "' already exists."
-            );
+                    "An organization with slug '" + request.slug() + "' already exists.");
         }
 
         existingOrganization.setName(request.name());
         existingOrganization.setSlug(request.slug());
         existingOrganization.setDescription(request.description());
 
-        Organization updatedOrganization =
-                organizationRepository.save(existingOrganization);
-
+        Organization updatedOrganization = organizationRepository.save(existingOrganization);
         return convertToResponse(updatedOrganization);
     }
 
-    // Delete an organization
+    @Transactional
     public void deleteOrganization(Long id) {
+        organizationAccessService.requireRole(id, OrganizationRole.OWNER);
 
         Organization organization = findOrganizationEntity(id);
 
+        List<Project> projects = projectRepository.findByOrganization_Id(id);
+        for (Project project : projects) {
+            taskRepository.deleteAll(taskRepository.findByProject_Id(project.getId()));
+        }
+        projectRepository.deleteAll(projects);
+        membershipRepository.deleteAll(membershipRepository.findByOrganization_Id(id));
         organizationRepository.delete(organization);
     }
 
-    // Find organization or throw 404 exception
     private Organization findOrganizationEntity(Long id) {
-
         return organizationRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Organization not found with ID: " + id
-                        )
-                );
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Organization not found with ID: " + id));
     }
 
-    // Convert entity to response DTO
-    private OrganizationResponse convertToResponse(
-            Organization organization) {
-
+    private OrganizationResponse convertToResponse(Organization organization) {
         return new OrganizationResponse(
                 organization.getId(),
                 organization.getName(),
                 organization.getSlug(),
                 organization.getDescription(),
-                organization.getCreatedAt()
-        );
+                organization.getCreatedAt());
     }
 }

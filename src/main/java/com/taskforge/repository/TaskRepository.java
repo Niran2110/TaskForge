@@ -13,6 +13,7 @@ import com.taskforge.entity.TaskStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
     @Query("""
@@ -62,4 +63,9 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     	        @Param("assigneeId") Long assigneeId,
     	        Pageable pageable
     	);
+	    
+	    Page<Task> findByAssignee_IdAndProject_Organization_IdIn(
+	            Long assigneeId,
+	            List<Long> organizationIds,
+	            Pageable pageable);
 }
