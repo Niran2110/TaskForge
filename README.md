@@ -8,6 +8,7 @@ TaskForge is a full-stack, multi-tenant SaaS project and task management platfor
 
 * **Backend API (Render):** `https://taskforge-3mog.onrender.com`
 * **Frontend App (Vercel):** `https://task-forge-steel.vercel.app/login`
+* **Demo login:** `abc@gmail.com and niranjanjagtap@gmail.com, Password: 12345678`
 
 > **Note:** Free-tier Render instances spin down after periods of inactivity, so the initial request after a pause may take 30–60 seconds to wake up.
 
