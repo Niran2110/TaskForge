@@ -7,7 +7,7 @@ TaskForge is a full-stack, multi-tenant SaaS project and task management platfor
 ## Live Deployment
 
 * **Backend API (Render):** `https://taskforge-3mog.onrender.com`
-* **Frontend App (Vercel):** `https://task-forge-n6d1vg6st-nj-b7e9.vercel.app`
+* **Frontend App (Vercel):** `https://task-forge-steel.vercel.app/login`
 
 > **Note:** Free-tier Render instances spin down after periods of inactivity, so the initial request after a pause may take 30–60 seconds to wake up.
 
